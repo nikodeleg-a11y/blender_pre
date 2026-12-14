@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender CAD Academy | Fundamentos Teóricos 3D</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Librerías CDN para generar Certificado en PDF e Imagen -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <span class="badge-cad">CAD</span>
+      <h1>Blender 3D Theory Lab</h1>
+    </div>
+    <div id="user-display" class="user-pill hidden">
+      👤 <span id="student-name-header"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PANTALLA 1: REGISTRO INICIAL -->
+    <section id="welcome-screen" class="card active">
+      <div class="hero-tag">Proyecto Práctico • Diseño Asistido por Computadora</div>
+      <h2>Fundamentos Teóricos de Blender aplicados a CAD</h2>
+      <p>
+        Domina la arquitectura espacial, la topología poligonal y el flujo de trabajo no destructivo en Blender. Completa los 3 niveles interactivos y aprueba la evaluación final (mínimo <strong>7.0 / 10.0</strong>) para obtener tu certificado oficial.
+      </p>
+      <form id="register-form" class="register-box">
+        <label for="fullname">Ingresa tu Nombre Completo (aparecerá en tu certificado):</label>
+        <input type="text" id="fullname" placeholder="Ej. Carlos Andrés Mendoza" required minlength="4" />
+        <button type="submit" class="btn btn-primary">Comenzar Ruta de Aprendizaje →</button>
+      </form>
+    </section>
+
+    <!-- PANTALLA 2: PANEL DE NIVELES INTERACTIVOS -->
+    <section id="learning-screen" class="hidden">
+      <div class="progress-bar-container">
+        <div class="progress-info">
+          <span>Progreso del Curso</span>
+          <span id="progress-text">0% Completado</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Pestañas de Navegación -->
+      <div class="tabs">
+        <button class="tab-btn active" data-target="level-1" id="tab-1">1. Nivel Básico</button>
+        <button class="tab-btn" data-target="level-2" id="tab-2" disabled>2. Nivel Intermedio 🔒</button>
+        <button class="tab-btn" data-target="level-3" id="tab-3" disabled>3. Nivel Avanzado 🔒</button>
+        <button class="tab-btn" data-target="exam-section" id="tab-exam" disabled>🎓 Evaluación Final 🔒</button>
+      </div>
+
+      <!-- NIVEL 1: BÁSICO -->
+      <article id="level-1" class="card level-content active">
+        <span class="level-badge basic">Nivel 1 • Básico</span>
+        <h3>Espacio Cartesiano 3D y Anatomía de Mallas</h3>
+        <div class="theory-grid">
+          <div class="theory-box">
+            <h4>📐 Sistema de Coordenadas (Z-Up)</h4>
+            <p>Blender emplea un espacio cartesiano derecho donde el <strong>Eje Z (Azul)</strong> representa la altura vertical, <strong>X (Rojo)</strong> el ancho y <strong>Y (Verde)</strong> la profundidad. En entornos CAD de precisión, se trabaja en sistema métrico real (1 u = 1 m o mm).</p>
+          </div>
+          <div class="theory-box">
+            <h4>🧊 Elementos de una Malla (Mesh)</h4>
+            <ul>
+              <li><strong>Vértice (0D):</strong> Punto exacto en el espacio (X, Y, Z).</li>
+              <li><strong>Arista / Edge (1D):</strong> Segmento recto que une dos vértices.</li>
+              <li><strong>Cara / Face (2D):</strong> Superficie plana cerrada por 3 o más aristas.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="interactive-box">
+          <h4>⚡ Actividad Interactiva 1: Verificación de Precisión CAD</h4>
+          <p><strong>Caso práctico:</strong> Escalas un cubo en <em>Object Mode</em> a [2.0, 1.0, 0.5] y luego intentas aplicar un bisel (<em>Bevel</em>) uniforme en <em>Edit Mode</em>, pero el chaflán sale estirado. ¿Qué acción debes ejecutar primero?</p>
+          <div class="options-group" id="act-1-options">
+            <button class="opt-btn" onclick="checkActivity(1, false, this)">Subdividir la malla 4 veces</button>
+            <button class="opt-btn" onclick="checkActivity(1, true, this)">Aplicar la Escala (Ctrl + A → Scale) para resetearla a [1, 1, 1]</button>
+            <button class="opt-btn" onclick="checkActivity(1, false, this)">Cambiar a vista ortográfica</button>
+          </div>
+          <p id="act-1-feedback" class="feedback"></p>
+          <button id="next-lvl-1" class="btn btn-success hidden" onclick="unlockLevel(2)">Continuar al Nivel Intermedio →</button>
+        </div>
+      </article>
+
+      <!-- NIVEL 2: INTERMEDIO -->
+      <article id="level-2" class="card level-content hidden">
+        <span class="level-badge intermediate">Nivel 2 • Intermedio</span>
+        <h3>Topología, Pivotes y Normales de Superficie</h3>
+        <div class="theory-grid">
+          <div class="theory-box">
+            <h4>🕸️ Topología: Tris, Quads y N-Gons</h4>
+            <ul>
+              <li><strong>Quads (4 lados):</strong> Estándar profesional; permiten bucles de bordes (<em>Edge Loops</em>) predecibles.</li>
+              <li><strong>Tris (3 lados):</strong> Siempre planos; formato nativo al exportar mallas STL para manufactura.</li>
+              <li><strong>N-Gons (&gt;4 lados):</strong> Útiles en caras planas mecánicas, pero causan artefactos si se curvan.</li>
+            </ul>
+          </div>
+          <div class="theory-box">
+            <h4>🧲 Pivotes, Snapping y Normales</h4>
+            <p>El <strong>3D Cursor</strong> actúa como punto de origen auxiliar para rotar piezas mecánicas con exactitud. Las <strong>Normales</strong> definen el vector exterior de cada cara; si están invertidas, los softwares de impresión 3D fallarán al calcular el volumen.</p>
+          </div>
+        </div>
+
+        <div class="interactive-box">
+          <h4>⚡ Actividad Interactiva 2: Diagnóstico Topológico</h4>
+          <p><strong>Caso práctico:</strong> Exportas una pieza mecánica a un laminador (Slicer) de impresión 3D y una sección aparece hueca o transparente aunque tiene caras creadas. ¿Cuál es la causa más probable en Blender?</p>
+          <div class="options-group" id="act-2-options">
+            <button class="opt-btn" onclick="checkActivity(2, true, this)">Las Normales de esas caras están invertidas hacia el interior (Recalculate Outside: Shift + N)</button>
+            <button class="opt-btn" onclick="checkActivity(2, false, this)">Falta agregar una luz puntual en la escena</button>
+            <button class="opt-btn" onclick="checkActivity(2, false, this)">La pieza está hecha con Quads en lugar de N-Gons</button>
+          </div>
+          <p id="act-2-feedback" class="feedback"></p>
+          <button id="next-lvl-2" class="btn btn-success hidden" onclick="unlockLevel(3)">Continuar al Nivel Avanzado →</button>
+        </div>
+      </article>
+
+      <!-- NIVEL 3: AVANZADO -->
+      <article id="level-3" class="card level-content hidden">
+        <span class="level-badge advanced">Nivel 3 • Avanzado</span>
+        <h3>Modelado No Destructivo (Modificadores) y Geometría Manifold</h3>
+        <div class="theory-grid">
+          <div class="theory-box">
+            <h4>⚙️ Stack de Modificadores (Parametría)</h4>
+            <p>Permite modificar la geometría proceduralmente de arriba hacia abajo sin destruir la malla base:</p>
+            <ul>
+              <li><strong>Boolean:</strong> Operaciones CSG (Unión, Diferencia, Intersección) para perforaciones y ensambles.</li>
+              <li><strong>Solidify:</strong> Otorga espesor uniforme de pared a superficies laminares.</li>
+              <li><strong>Bevel:</strong> Genera chaflanes y redondeos mecánicos controlados por ángulo o peso.</li>
+            </ul>
+          </div>
+          <div class="theory-box">
+            <h4>🛡️ Geometría Manifold (Estanca)</h4>
+            <p>Una malla <strong>Manifold</strong> representa un sólido físicamente posible en el mundo real: no tiene agujeros abiertos, ni caras internas solapadas, ni aristas compartidas por más de dos caras.</p>
+          </div>
+        </div>
+
+        <div class="interactive-box">
+          <h4>⚡ Actividad Interactiva 3: Orden del Stack de Modificadores</h4>
+          <p><strong>Caso práctico:</strong> Quieres crear una carcasa simétrica (<em>Mirror</em>) y redondear sus bordes exteriores (<em>Bevel</em>). ¿En qué orden debe ejecutarse el Stack de arriba hacia abajo?</p>
+          <div class="options-group" id="act-3-options">
+            <button class="opt-btn" onclick="checkActivity(3, false, this)">Primero Bevel y después Mirror</button>
+            <button class="opt-btn" onclick="checkActivity(3, true, this)">Primero Mirror (para unir la pieza) y después Bevel (para biselar toda la unión)</button>
+            <button class="opt-btn" onclick="checkActivity(3, false, this)">El orden de los modificadores no altera el resultado</button>
+          </div>
+          <p id="act-3-feedback" class="feedback"></p>
+          <button id="next-lvl-3" class="btn btn-primary hidden" onclick="unlockExam()">Ir a la Evaluación Final (10 Preguntas) 🎓</button>
+        </div>
+      </article>
+
+      <!-- EVALUACIÓN FINAL -->
+      <article id="exam-section" class="card level-content hidden">
+        <div class="exam-header">
+          <span class="level-badge exam">Evaluación Oficial • 10 Puntos</span>
+          <h3>Examen Teórico de Blender Aplicado a CAD</h3>
+          <p>Responde las 10 preguntas. Necesitas al menos <strong>7.0 / 10.0</strong> para aprobar y desbloquear tu certificado descargable en PDF e Imagen.</p>
+        </div>
+        <form id="quiz-form"></form>
+      </article>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS Y CERTIFICADO -->
+    <section id="result-screen" class="card hidden">
+      <div id="result-banner" class="result-banner"></div>
+
+      <!-- Contenedor Visual del Certificado -->
+      <div id="certificate-wrapper" class="hidden">
+        <div id="certificate" class="certificate-box">
+          <div class="cert-border">
+            <div class="cert-header">
+              <span class="cert-seal">★ CERTIFICADO DE APROBACIÓN ★</span>
+              <h2>BLENDER 3D & CAD FOUNDATIONS</h2>
+              <p class="cert-subtitle">Módulo Teórico de Modelado Poligonal y Diseño Asistido por Computadora</p>
+            </div>
+            <div class="cert-body">
+              <p>Se otorga el presente reconocimiento académico a:</p>
+              <h1 id="cert-student-name" class="cert-name">Nombre del Estudiante</h1>
+              <p>Por haber completado satisfactoriamente los niveles Básico, Intermedio y Avanzado, y aprobado la evaluación teórica con una calificación de:</p>
+              <div class="cert-score-badge">
+                <span id="cert-score">10.0 / 10.0</span>
+              </div>
+            </div>
+            <div class="cert-footer">
+              <div>
+                <strong>Fecha de Emisión</strong>
+                <span id="cert-date">--/--/----</span>
+              </div>
+              <div>
+                <strong>ID de Verificación</strong>
+                <span id="cert-id">CAD-0000</span>
+              </div>
+              <div>
+                <strong>Asignatura</strong>
+                <span>Diseño Asistido por Computadora (CAD)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="download-actions">
+          <button onclick="downloadPDF()" class="btn btn-primary">📄 Descargar Certificado en PDF</button>
+          <button onclick="downloadImage()" class="btn btn-secondary">🖼️ Descargar Certificado en Imagen (PNG)</button>
+        </div>
+      </div>
+
+      <div class="retry-box">
+        <button onclick="resetQuiz()" class="btn btn-outline">↻ Volver a intentar la evaluación</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
